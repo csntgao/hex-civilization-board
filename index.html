@@ -9,9 +9,41 @@
   <body>
     <canvas id="game-canvas"></canvas>
     <aside class="game-title">
-      <span class="eyebrow">新世界 · 第 1 回合</span>
+      <span class="eyebrow" id="phase-label">秘密部署阶段</span>
       <h1>阿斯特拉</h1>
-      <p>探索边疆，建立你的文明</p>
+      <p id="first-player-label">正在决定先手...</p>
+    </aside>
+    <aside class="deployment-panel" id="deployment-panel">
+      <header>
+        <div>
+          <span class="panel-kicker">本地双人原型</span>
+          <h2>军力部署</h2>
+        </div>
+        <span class="deployment-timer" id="deployment-timer">等待首方完成</span>
+      </header>
+      <div class="player-tabs">
+        <button type="button" data-player="crimson">赤曜</button>
+        <button type="button" data-player="azure">苍穹</button>
+      </div>
+      <p class="privacy-note">当前只显示所选阵营的秘密部署内容</p>
+      <div class="deployment-summary" id="deployment-summary"></div>
+      <div class="deployment-tools" id="deployment-tools">
+        <button type="button" class="tool is-active" data-tool="infantry"><b>步</b><span>步兵</span></button>
+        <button type="button" class="tool" data-tool="scout"><b>探</b><span>探马</span></button>
+        <button type="button" class="tool" data-tool="artillery"><b>炮</b><span>炮车</span></button>
+        <button type="button" class="tool" data-tool="flagBase"><b>座</b><span>旗座</span></button>
+        <button type="button" class="tool" data-tool="pit"><b>坑</b><span>战坑</span></button>
+        <button type="button" class="tool" data-tool="flag"><b>旗</b><span>选军旗</span></button>
+      </div>
+      <label class="infantry-input" id="infantry-input-wrap">
+        <span>本次部署人数</span>
+        <input id="infantry-input" type="number" min="1" max="2000" step="100" value="2000" />
+      </label>
+      <p class="deployment-status" id="deployment-status">选择兵种，然后点击己方地块部署</p>
+      <div class="deployment-actions">
+        <button type="button" class="secondary" id="remove-deployment" disabled>撤回所选格</button>
+        <button type="button" class="primary" id="ready-deployment">准备完成</button>
+      </div>
     </aside>
     <section class="tile-card" id="tile-card">
       <span class="tile-icon" id="tile-icon">◆</span>

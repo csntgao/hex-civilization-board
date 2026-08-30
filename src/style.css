@@ -8,6 +8,9 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+button, input { font: inherit; }
+button { color: inherit; }
 
 html, body, #game-canvas {
   width: 100%;
@@ -48,6 +51,179 @@ html, body, #game-canvas {
   color: #cbd4d2;
   font-size: 13px;
 }
+
+.deployment-panel {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 10;
+  width: 340px;
+  padding: 18px;
+  border: 1px solid #c19a5545;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #172a32f2, #0b171df2);
+  box-shadow: 0 22px 60px #0009, inset 0 1px #ffffff0d;
+  backdrop-filter: blur(16px);
+}
+
+.deployment-panel header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-kicker {
+  color: #b9c4c3;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.deployment-panel h2 {
+  margin: 2px 0 0;
+  color: #fff0d8;
+  font: 700 21px/1.2 "Noto Serif SC", serif;
+}
+
+.deployment-timer {
+  padding: 6px 8px;
+  border: 1px solid #d2b36a47;
+  border-radius: 3px;
+  color: #e0c277;
+  background: #060d1166;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.player-tabs button {
+  padding: 8px;
+  border: 1px solid #ffffff16;
+  border-radius: 3px;
+  background: #ffffff08;
+  cursor: pointer;
+}
+
+.player-tabs button[data-player="crimson"].is-active { border-color: #d26b5b; background: #9b4e4538; }
+.player-tabs button[data-player="azure"].is-active { border-color: #67a1c9; background: #477d9e38; }
+.player-tabs button.is-locked::after { content: "  ✓"; color: #d5bd72; }
+
+.privacy-note {
+  margin: 7px 0 13px;
+  color: #76898b;
+  font-size: 10px;
+  text-align: center;
+}
+
+.deployment-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.deployment-summary span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 7px 8px;
+  border-left: 2px solid #b89a5c66;
+  background: #ffffff08;
+}
+
+.deployment-summary small { color: #8fa1a2; font-size: 9px; }
+.deployment-summary strong { color: #f4e6ce; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.deployment-tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.tool {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px;
+  border: 1px solid #ffffff12;
+  border-radius: 3px;
+  background: #ffffff08;
+  cursor: pointer;
+}
+
+.tool b {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid #c5aa6f66;
+  border-radius: 50%;
+  color: #d8bd7f;
+  font-size: 10px;
+}
+
+.tool span { color: #bdc8c7; font-size: 10px; }
+.tool.is-active { border-color: #d0ae6777; background: #b38a3e24; }
+
+.infantry-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  color: #9bacad;
+  font-size: 10px;
+}
+
+.infantry-input input {
+  width: 105px;
+  padding: 6px 8px;
+  border: 1px solid #ffffff1c;
+  border-radius: 3px;
+  outline: none;
+  color: #f4e9d7;
+  background: #050c10a8;
+}
+
+.deployment-status {
+  min-height: 30px;
+  margin: 10px 0 0;
+  padding: 7px 9px;
+  color: #8fa1a2;
+  background: #040a0d59;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.deployment-status[data-type="success"] { color: #9fca91; }
+.deployment-status[data-type="error"] { color: #e18a7e; }
+
+.deployment-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.deployment-actions button {
+  padding: 9px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.deployment-actions .secondary { border: 1px solid #ffffff1c; background: #ffffff08; }
+.deployment-actions .primary { border: 1px solid #d0ae675f; color: #15110a; background: #c9a863; font-weight: 700; }
+.deployment-actions button:disabled { cursor: not-allowed; opacity: .35; }
+.deployment-panel.is-complete .deployment-tools,
+.deployment-panel.is-complete .infantry-input,
+.deployment-panel.is-complete .deployment-actions { opacity: .35; pointer-events: none; }
 
 .tile-card {
   position: fixed;
@@ -112,4 +288,5 @@ html, body, #game-canvas {
   .game-title h1 { font-size: 25px; }
   .controls { display: none; }
   .tile-card { right: 16px; bottom: 16px; left: 16px; width: auto; }
+  .deployment-panel { top: 90px; right: 12px; width: min(340px, calc(100% - 24px)); max-height: calc(100% - 190px); overflow: auto; }
 }

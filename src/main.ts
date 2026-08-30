@@ -26,6 +26,8 @@ import {
   type HexTile,
   type Terrain,
 } from "./board";
+import { DeploymentController } from "./game/deployment-ui";
+import { GameCore, type CellForces } from "./game/core";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game-canvas");
 if (!canvas) throw new Error("找不到游戏画布");
@@ -87,6 +89,7 @@ snowMaterial.specularPower = 32;
 
 // 半径 13：547 个地块。
 const board = generateBoard(13);
+const tileMeshes = new Map<string, Mesh>();
 
 for (const tile of board) {
   const { x, z } = hexToWorld(tile);
@@ -101,6 +104,7 @@ for (const tile of board) {
   mesh.material = materials.get(`${tile.faction}-${tile.terrain}`)!;
   mesh.metadata = { tile };
   mesh.receiveShadows = true;
+  tileMeshes.set(`${tile.q},${tile.r}`, mesh);
 
   if (tile.terrain === "mountain") addMountain(tile, x, z);
 }
@@ -127,6 +131,12 @@ function createHighlight(name: string, color: Color3, alpha: number): Mesh {
 const hoverMarker = createHighlight("hover", new Color3(0.82, 0.93, 1), 0.55);
 const selectionMarker = createHighlight("selection", new Color3(1, 0.72, 0.18), 0.82);
 
+const deploymentMaterials = createDeploymentMaterials();
+let deploymentMeshes: Mesh[] = [];
+const game = new GameCore(board);
+const deploymentController = new DeploymentController(game, renderDeployment);
+renderDeployment();
+
 function placeMarker(marker: Mesh, mesh: Mesh): void {
   const tile = (mesh.metadata as { tile: HexTile }).tile;
   marker.position.set(mesh.position.x, tile.elevation - 0.155, mesh.position.z);
@@ -147,10 +157,98 @@ scene.onPointerObservable.add((pointerInfo) => {
 
   if (pointerInfo.type === PointerEventTypes.POINTERPICK && pointerInfo.pickInfo?.pickedMesh?.metadata?.tile) {
     const mesh = pointerInfo.pickInfo.pickedMesh as Mesh;
+    const tile = (mesh.metadata as { tile: HexTile }).tile;
     placeMarker(selectionMarker, mesh);
-    showTile((mesh.metadata as { tile: HexTile }).tile);
+    deploymentController.handleTile(tile);
+    showTile(tile);
   }
 });
+
+function createDeploymentMaterials(): Record<string, StandardMaterial> {
+  const result: Record<string, StandardMaterial> = {};
+  const colors: Record<string, string> = {
+    crimson: "#d96655",
+    azure: "#57a1cf",
+    infantry: "#e5d4b3",
+    scout: "#e9c96e",
+    artillery: "#525b5e",
+    structure: "#d7b45f",
+    pit: "#241d19",
+  };
+  for (const [name, color] of Object.entries(colors)) {
+    const material = new StandardMaterial(`deployment-${name}`, scene);
+    material.diffuseColor = Color3.FromHexString(color);
+    material.emissiveColor = material.diffuseColor.scale(name === "crimson" || name === "azure" ? 0.45 : 0.18);
+    material.specularColor = Color3.Black();
+    if (name === "crimson" || name === "azure") material.alpha = 0.7;
+    result[name] = material;
+  }
+  return result;
+}
+
+function renderDeployment(): void {
+  for (const mesh of deploymentMeshes) mesh.dispose();
+  deploymentMeshes = [];
+  const snapshot = game.snapshot(deploymentController.currentPlayer);
+
+  for (const [key, cell] of snapshot.cells) {
+    const tileMesh = tileMeshes.get(key);
+    if (!tileMesh) continue;
+    const tile = (tileMesh.metadata as { tile: HexTile }).tile;
+    const topY = tile.elevation - 0.2;
+    const overlay = MeshBuilder.CreateCylinder(`occupied-${key}`, {
+      height: 0.045,
+      diameter: HEX_SIZE * 1.76,
+      tessellation: 6,
+    }, scene);
+    overlay.position.set(tileMesh.position.x, topY + 0.025, tileMesh.position.z);
+    overlay.rotation.y = Math.PI / 6;
+    overlay.material = deploymentMaterials[deploymentController.currentPlayer];
+    overlay.isPickable = false;
+    deploymentMeshes.push(overlay);
+    addDeploymentTokens(tileMesh.position.x, topY, tileMesh.position.z, cell, key);
+  }
+}
+
+function addDeploymentTokens(x: number, y: number, z: number, cell: Readonly<CellForces>, key: string): void {
+  const add = (mesh: Mesh, material: StandardMaterial): void => {
+    mesh.material = material;
+    mesh.isPickable = false;
+    shadows.addShadowCaster(mesh);
+    deploymentMeshes.push(mesh);
+  };
+
+  if (cell.infantry > 0) {
+    const token = MeshBuilder.CreateCylinder(`infantry-${key}`, { height: 0.42, diameter: 0.42, tessellation: 10 }, scene);
+    token.position.set(x - 0.28, y + 0.23, z);
+    add(token, deploymentMaterials.infantry);
+  }
+  if (cell.scouts > 0) {
+    const token = MeshBuilder.CreateSphere(`scout-${key}`, { diameter: 0.34, segments: 8 }, scene);
+    token.position.set(x + 0.28, y + 0.28, z - 0.08);
+    add(token, deploymentMaterials.scout);
+  }
+  if (cell.artillery > 0) {
+    const token = MeshBuilder.CreateBox(`artillery-${key}`, { width: 0.55, height: 0.3, depth: 0.36 }, scene);
+    token.position.set(x, y + 0.18, z + 0.13);
+    add(token, deploymentMaterials.artillery);
+  }
+  if (cell.flagBase) {
+    const base = MeshBuilder.CreateCylinder(`flag-base-${key}`, { height: 0.58, diameter: 0.36, tessellation: 8 }, scene);
+    base.position.set(x, y + 0.3, z);
+    add(base, deploymentMaterials.structure);
+    if (cell.hasFlag) {
+      const flag = MeshBuilder.CreateBox(`flag-${key}`, { width: 0.42, height: 0.22, depth: 0.04 }, scene);
+      flag.position.set(x + 0.2, y + 0.52, z);
+      add(flag, deploymentMaterials.scout);
+    }
+  }
+  if (cell.pit) {
+    const pit = MeshBuilder.CreateTorus(`pit-${key}`, { diameter: 0.7, thickness: 0.12, tessellation: 18 }, scene);
+    pit.position.set(x, y + 0.08, z);
+    add(pit, deploymentMaterials.pit);
+  }
+}
 
 function mountainRandom(seed: number): number {
   const value = Math.sin(seed * 91.73 + 17.31) * 15731.743;
@@ -263,9 +361,21 @@ function showTile(tile: HexTile): void {
   const card = document.querySelector<HTMLElement>("#tile-card");
   if (!name || !detail || !icon || !card) return;
   name.textContent = `${terrain.name}  (${tile.q}, ${tile.r})`;
-  detail.textContent = `${faction.name} · ${terrain.detail}`;
+  const deployment = game.snapshot(deploymentController.currentPlayer).cells.get(`${tile.q},${tile.r}`);
+  const forces = deployment ? describeDeployment(deployment) : "未部署";
+  detail.textContent = `${faction.name} · ${terrain.detail} · ${forces}`;
   icon.style.color = faction.color;
   card.classList.add("is-active");
+}
+
+function describeDeployment(cell: Readonly<CellForces>): string {
+  const parts: string[] = [];
+  if (cell.infantry > 0) parts.push(`步兵 ${cell.infantry.toLocaleString("zh-CN")}`);
+  if (cell.scouts > 0) parts.push(`探马 ${cell.scouts}`);
+  if (cell.artillery > 0) parts.push(`炮车 ${cell.artillery}`);
+  if (cell.flagBase) parts.push(cell.hasFlag ? "军旗旗座" : "空旗座");
+  if (cell.pit) parts.push("战坑");
+  return parts.join("、") || "未部署";
 }
 
 window.addEventListener("resize", () => engine.resize());
