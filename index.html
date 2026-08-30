@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101c24" />
+    <title>六边形文明</title>
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+    <aside class="game-title">
+      <span class="eyebrow">新世界 · 第 1 回合</span>
+      <h1>阿斯特拉</h1>
+      <p>探索边疆，建立你的文明</p>
+    </aside>
+    <section class="tile-card" id="tile-card">
+      <span class="tile-icon" id="tile-icon">◆</span>
+      <div>
+        <strong id="tile-name">选择一块土地</strong>
+        <small id="tile-detail">点击地图查看地块信息</small>
+      </div>
+    </section>
+    <div class="controls">
+      <span>拖动旋转</span><i></i><span>Ctrl + 拖动平移</span><i></i><span>滚轮缩放</span>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
