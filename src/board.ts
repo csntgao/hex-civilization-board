@@ -1,4 +1,4 @@
-export type Terrain = "plains" | "mountain";
+export type Terrain = "plains" | "grassland" | "mountain";
 export type Faction = "crimson" | "azure" | "border";
 
 export interface HexCoord { q: number; r: number; }
@@ -14,6 +14,7 @@ export const HEX_SIZE = 1.25;
 
 export const TERRAIN_INFO: Record<Terrain, { name: string; detail: string }> = {
   plains: { name: "平原", detail: "可通行 · 食物 +1 · 生产力 +1" },
+  grassland: { name: "草地", detail: "可通行 · 食物 +2" },
   mountain: { name: "山脉", detail: "不可通行 · 天然屏障" },
 };
 
@@ -51,13 +52,14 @@ export function generateBoard(radius = 13): HexTile[] {
       const faction: Faction = Math.abs(relativeX) < 0.38
         ? "border"
         : relativeX < 0 ? "crimson" : "azure";
-      const terrain: Terrain = faction !== "border" && symmetricHash(q, r) > 0.76
+      const terrainValue = symmetricHash(q, r);
+      const terrain: Terrain = faction !== "border" && terrainValue > 0.76
         ? "mountain"
-        : "plains";
+        : terrainValue < 0.38 ? "grassland" : "plains";
 
       tiles.push({
         q, r, faction, terrain,
-        passable: terrain === "plains",
+        passable: terrain !== "mountain",
         elevation: 0.32,
       });
     }

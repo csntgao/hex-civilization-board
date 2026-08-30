@@ -55,9 +55,9 @@ shadows.useBlurExponentialShadowMap = true;
 shadows.blurKernel = 12;
 
 const factionColors: Record<Faction, Record<Terrain, string>> = {
-  crimson: { plains: "#9f684e", mountain: "#73574d" },
-  azure: { plains: "#557f83", mountain: "#4d626b" },
-  border: { plains: "#9b8e64", mountain: "#756f5d" },
+  crimson: { plains: "#9f684e", grassland: "#77834f", mountain: "#73574d" },
+  azure: { plains: "#557f83", grassland: "#4d8069", mountain: "#4d626b" },
+  border: { plains: "#9b8e64", grassland: "#78845b", mountain: "#756f5d" },
 };
 const materials = new Map<string, StandardMaterial>();
 
