@@ -1,9 +1,9 @@
-# Repository Instructions
+# 仓库协作规则
 
-## Git management
+## Git 管理
 
-- All source code and project configuration in this workspace must be managed by the local Git repository.
-- After every code or configuration change, run the appropriate validation and create a Git commit before completing the task.
-- Each commit should contain only the changes for the current task and use a concise, descriptive commit message.
-- Preserve existing user changes. Never discard, overwrite, reset, or amend unrelated work.
-- Do not leave completed source-code changes uncommitted.
+- 本工作区内的所有源代码和项目配置必须由本地 Git 仓库管理。
+- 每次修改代码或配置后，都必须先进行适当的验证，并在任务结束前创建 Git 提交。
+- 每个提交只能包含当前任务相关的修改，提交信息必须使用简洁、明确的中文。
+- 必须保留用户已有的修改，不得丢弃、覆盖、重置或修改与当前任务无关的工作。
+- 已完成的源代码修改不得处于未提交状态。
